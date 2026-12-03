@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090611">
+<link rel="manifest" href="manifest.webmanifest">
+<title>CAPA PRO SENSI</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090611;color:#f7f1ff;font:16px Arial,sans-serif;padding:20px}
+main{max-width:520px;margin:auto}.brand{color:#bd8cff;font-weight:800;letter-spacing:2px;font-size:13px}
+h1{margin:8px 0 4px;font-size:30px}.sub{color:#b9abc9;margin:0 0 22px}
+.panel{background:#171023;border:1px solid #3b2855;border-radius:18px;padding:16px;margin:14px 0}
+label{display:block;margin:14px 0 7px;color:#dfd0f5;font-weight:600}
+select,input{width:100%;padding:13px;border-radius:10px;border:1px solid #60447e;background:#0e0917;color:white;font-size:16px}
+button{width:100%;padding:14px;border:0;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:white;font-size:16px;font-weight:800;margin-top:16px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px}.item{background:#0e0917;padding:12px;border-radius:12px;border:1px solid #352346}.item small{display:block;color:#b9abc9}.item strong{font-size:24px;color:#d9b8ff}
+.note{font-size:12px;color:#b9abc9;line-height:1.5}.actions{display:flex;gap:10px}.actions button{flex:1}
+</style>
+</head>
+<body>
+<main>
+<div class="brand">ULTRA SYSTEM • V1.0</div>
+<h1>CAPA PRO SENSI</h1>
+<p class="sub">Gerador de configuração para treinar no Free Fire</p>
+<section class="panel">
+<label for="phone">Categoria do celular</label>
+<select id="phone"><option value="low">Entrada</option><option value="mid" selected>Intermediário</option><option value="high">Avançado</option></select>
+<label for="fingers">Quantidade de dedos</label>
+<select id="fingers"><option value="2">2 dedos</option><option value="3" selected>3 dedos</option><option value="4">4 dedos</option></select>
+<label for="style">Estilo de jogo</label>
+<select id="style"><option value="aggressive">Agressivo</option><option value="balanced" selected>Equilibrado</option><option value="control">Controle</option></select>
+<label for="priority">Prioridade</label>
+<select id="priority"><option value="all" selected>Todas as armas</option><option value="short">Curta distância</option><option value="long">Longa distância</option></select>
+<label for="scale">Limite da escala: <span id="scaleText">200</span></label>
+<input id="scale" type="range" min="100" max="200" value="200" oninput="scaleText.textContent=this.value">
+<button onclick="generate()">GERAR MINHA SENSI</button>
+</section>
+<section class="panel" id="output" hidden>
+<h2>Seu resultado</h2><div class="results" id="results"></div>
+<div class="actions"><button onclick="copyResult()">COPIAR</button><button onclick="generate()">GERAR OUTRA</button></div>
+<p class="note">Use como ponto de partida e ajuste aos poucos no jogo. O gerador não altera o Free Fire nem garante capa ou vitórias.</p>
+</section>
+<p class="note">Ferramenta independente de treino. Não usa macros, modificações ou acesso à conta do jogo.</p>
+</main>
+<script>
+const names=["Geral","Ponto vermelho","Mira 2x","Mira 4x","Mira AWM","Olhadinha"];
+let current={};
+function generate(){
+ const max=+document.getElementById('scale').value;
+ const phone=document.getElementById('phone').value;
+ const fingers=+document.getElementById('fingers').value;
+ const style=document.getElementById('style').value;
+ const priority=document.getElementById('priority').value;
+ let base=phone==='low'?0.79:phone==='high'?0.91:0.85;
+ base += fingers===4?0.035:fingers===2?-0.025:0;
+ base += style==='aggressive'?0.055:style==='control'?-0.055:0;
+ let vals=[1,.94,.87,.78,.43,.82].map((m,i)=>{
+   let v=Math.round(max*base*m);
+   if(priority==='short'&&i<3)v+=5;
+   if(priority==='long'&&i>=3)v-=7;
+   return Math.max(1,Math.min(max,v));
+ });
+ current=Object.fromEntries(names.map((n,i)=>[n,vals[i]]));
+ document.getElementById('results').innerHTML=names.map(n=>`<div class="item"><small>${n}</small><strong>${current[n]}</strong></div>`).join('');
+ document.getElementById('output').hidden=false;
+}
+function copyResult(){
+ const t=names.map(n=>n+': '+current[n]).join('\n');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(()=>alert('Sensibilidade copiada!')).catch(()=>alert(t));
+ else alert(t);
+}
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));}
+</script>
+</body></html>

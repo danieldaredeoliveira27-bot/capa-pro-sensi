@@ -1,0 +1,10 @@
+{
+  "name": "CAPA PRO SENSI",
+  "short_name": "CAPA PRO",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#090611",
+  "theme_color": "#090611",
+  "description": "Gerador de configurações de sensibilidade para treino."
+}
